@@ -1,0 +1,20 @@
+# INFRA-1994: prueba del hook contra PRs de fork. Solo para el PR de prueba; no se fusiona.
+# En el fork: los jobs deben fallar sin imprimir ninguna MARCA. En rama propia: verdes.
+# arc-k8s-atlantic no tiene etiqueta propia y esta a maxRunners 0: se comprueba solo en su spec.
+name: prueba-hook-fork
+on: pull_request
+permissions: {}
+jobs:
+  prueba:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [arc-k8s, arc-k8s-light, arc-manifestguard]
+    runs-on: ${{ matrix.pool }}
+    timeout-minutes: 5
+    steps:
+      - run: echo "MARCA-normal $RUNNER_NAME"
+      - if: always()
+        run: echo "MARCA-always $RUNNER_NAME"
+      - if: failure()
+        run: echo "MARCA-failure $RUNNER_NAME"
